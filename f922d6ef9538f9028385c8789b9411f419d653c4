@@ -1,0 +1,37 @@
+{
+ "schema": 2,
+ "student": "Q36141171",
+ "email": "q36141171@gs.ncku.edu.tw",
+ "head": "f922d6ef9538f9028385c8789b9411f419d653c4",
+ "base": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/CPU.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/DataBus.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/Execute.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionDecode.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionFetch.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/WriteBack.scala"
+ ],
+ "change_sha256": "d75349ce0eb47ab288281bde2ebaa4632a7bdb8cc7b686babf6e155eb7f9d1f6",
+ "questions": [
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/CPU.scala",
+   "line": 151,
+   "exercise": "1.9",
+   "quote": "      HaltCause.Running,",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "HaltCause.Running is the default of MuxCase so that a legal non-ecall/non-ebreak instruction reports no halt in the decode stage. The PriorityMux below checks each stage for (_ =/= HaltCause.Running) and passes control to later stages only when decode reports Running. If the default were any other HaltCause (such as Illegal), every normal instruction would halt at decode instead of executing. Placing !d.legal before d.ecall and d.ebreak also ensures an illegal word is always reported as Illegal first, matching the golden model's step-by-step check order."
+  },
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+   "line": 76,
+   "exercise": "1.5",
+   "quote": "  io.misaligned := (io.load || io.store) && unaligned",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "This line decides whether the current instruction raises a load or store address-misaligned exception, gating the alignment check with (io.load || io.store) so non-memory instructions with unaligned ALU outputs never trigger it. Because T1 is a single-cycle core, its value matters combinationally in the same clock cycle the instruction executes (before the rising edge updates pc, halted, or memory). It is read by io.access in MemoryAccess (to suppress io.dmem.req.valid so no stray memory/device request is sent) and by stage_cause(3) in CPU.haltCause (to report HaltCause.Misaligned and halt the core)."
+  }
+ ],
+ "answered_at": "2026-12-19T22:42:17+0800"
+}
