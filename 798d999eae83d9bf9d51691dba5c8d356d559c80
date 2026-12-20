@@ -1,0 +1,34 @@
+{
+ "schema": 2,
+ "student": "Q36141171",
+ "email": "q36141171@gs.ncku.edu.tw",
+ "head": "798d999eae83d9bf9d51691dba5c8d356d559c80",
+ "base": "d61a0be8ab632b3b8006af208def835c8b5070d9",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "software/programs/quiz-arith/routines.S",
+  "software/programs/quiz-enc/routines.S",
+  "software/programs/quiz-nn/routines.S",
+  "software/programs/quiz-sine/routines.S"
+ ],
+ "change_sha256": "9be7bb7cffe2fdc1c6eb818ad7ab93ae3a80b061918f9a1ca6f7751375f93e7c",
+ "questions": [
+  {
+   "file": "software/programs/quiz-sine/routines.S",
+   "line": 173,
+   "exercise": null,
+   "quote": "    srli    t0, a0, 16",
+   "prompt": "Which registers does this instruction read and write here, and which rule of the calling convention must the routine keep around it?",
+   "answer": "It reads a0 (the input binary32 bit pattern) and writes t0 so that bit 16 moves down to bit 0 for the tie-to-even rounding check. Under the ilp32 calling convention, a0 carries the argument in and the result out, t0 and t1 are caller-saved temporaries that this leaf routine can overwrite freely, and s0 through s11 plus sp must be preserved unchanged when returning."
+  },
+  {
+   "file": "software/programs/quiz-enc/routines.S",
+   "line": 24,
+   "exercise": null,
+   "quote": "    andi    t1, a3, 31",
+   "prompt": "What is this instruction for in your routine, and what would one call cost (more or fewer cycles, and why) without it?",
+   "answer": "It isolates the low 5 bits (imm[4:0]) of the signed offset in a3 so upper bits and sign-extension ones cannot bleed into funct3, rs1, rs2, or imm[11:5] after shifting into w[11:7]. Simply removing it would save one cycle per call but produce wrong encodings whenever imm is negative or >= 32 (failing mk_s); masking with two shifts (slli 27 then srli 20) instead would cost one extra instruction and cycle per call."
+  }
+ ],
+ "answered_at": "2026-12-20T17:43:30+0800"
+}
