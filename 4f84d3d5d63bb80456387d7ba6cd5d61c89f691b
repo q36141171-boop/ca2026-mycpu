@@ -1,0 +1,35 @@
+{
+ "schema": 2,
+ "student": "Q36141171",
+ "email": "q36141171@gs.ncku.edu.tw",
+ "head": "4f84d3d5d63bb80456387d7ba6cd5d61c89f691b",
+ "base": "96a767d11f67422c1b4406aa26ecc535397a9117",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/CPU.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Fetch.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Hazard.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Stage.scala"
+ ],
+ "change_sha256": "44f0ccc407d686114bd86831358e36db0bbbab3ab31586de1df89034512e2794",
+ "questions": [
+  {
+   "file": "4-pipeline/src/main/scala/mycpu/pipeline/CPU.scala",
+   "line": 272,
+   "exercise": "4.7",
+   "quote": "  execute.io.valid := ex.valid && !div_held && !(trap || mret_commit)",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "This line decides whether the instruction in EX can issue a request to the divider: it requires a valid instruction in EX, no saved divider result already waiting in div_held, and no trap or mret_commit canceling EX. Its value matters combinationally in every cycle a division is in EX (to start once on entry, and to avoid restarting a second time if MEM stalls after the divider finishes). Inside Execute, divider.io.req.valid reads execute.io.valid."
+  },
+  {
+   "file": "4-pipeline/src/main/scala/mycpu/pipeline/Hazard.scala",
+   "line": 81,
+   "exercise": "4.2",
+   "quote": "    case Variant.Stall       => reads(io.ex) || reads(io.mem)",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "In the Stall variant, when an ALU instruction writing x1 is in EX or MEM (valid=true, writes=true, rd=1) and the instruction in ID reads x1 (valid=true, uses_rs1=true, rs1=1), this line produces io.stall = true so ID waits until x1 is written back in WB. If reads(io.mem) were missing, the consumer would advance out of ID one cycle early and read the stale value of x1 from the register file (since Stall has no forwarding), failing HazardSpec with the wrong stall count and failing CoSimSpec / RiscvTestsSpec on the Stall pipeline with a register value mismatch against the golden model."
+  }
+ ],
+ "answered_at": "2026-12-20T11:29:25+0800"
+}
