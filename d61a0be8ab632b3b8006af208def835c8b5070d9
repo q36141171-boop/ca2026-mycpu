@@ -1,0 +1,35 @@
+{
+ "schema": 2,
+ "student": "Q36141171",
+ "email": "q36141171@gs.ncku.edu.tw",
+ "head": "d61a0be8ab632b3b8006af208def835c8b5070d9",
+ "base": "4f84d3d5d63bb80456387d7ba6cd5d61c89f691b",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteChecker.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteMaster.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteSlave.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteXbar.scala",
+  "5-soc/src/main/scala/mycpu/soc/Vga.scala"
+ ],
+ "change_sha256": "32e09724b78927485c455c90a3501bea75ca23de87a28c83b95a60533d7d985f",
+ "questions": [
+  {
+   "file": "5-soc/src/main/scala/mycpu/soc/Axi4LiteXbar.scala",
+   "line": 222,
+   "exercise": "5.2",
+   "quote": "  when(w_free) {",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "When low already owns an active write (w_held=true, w_owner=true) and B has not transferred yet (io.slave.b.fire=false, so w_free=false), skipping this block keeps w_held=true and w_owner=true even after low's aw_valid drops or high raises aw.valid. If w_held and w_owner were updated unconditionally without when(w_free), w_held would clear right after AW finishes (before W and B) or switch w_owner mid-write, causing InterconnectSpec (and AxiCheckerSpec) to fail with lost B responses or AXI4-Lite protocol violations."
+  },
+  {
+   "file": "5-soc/src/main/scala/mycpu/soc/Vga.scala",
+   "line": 284,
+   "exercise": "5.8",
+   "quote": "  }.elsewhen(vblank_start) {",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "Putting .elsewhen(vblank_start) after when(swap_req) gives a new software swap request priority over clearing swap_pending. When software writes CTRL.swap = 1 in the exact cycle vblank_start is high, any previously pending swap still takes effect above while the new request remains pending (swap_pending := true.B) for the next vblank. If the order were reversed (clearing on vblank_start first, or using a second independent when(vblank_start) below), a swap requested on the vblank_start cycle would be cleared to false and silently lost."
+  }
+ ],
+ "answered_at": "2026-12-20T13:47:55+0800"
+}
