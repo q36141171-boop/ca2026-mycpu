@@ -1,0 +1,33 @@
+{
+ "schema": 2,
+ "student": "Q36141171",
+ "email": "q36141171@gs.ncku.edu.tw",
+ "head": "96a767d11f67422c1b4406aa26ecc535397a9117",
+ "base": "e70f7dc101cd78fdb9fb16767ac0eeb4c19c47ce",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CPU.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/Clint.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CsrFile.scala"
+ ],
+ "change_sha256": "98e32bce5bb6db72146e07a1df96a71201753614d26a676ca60c1f784b8e636e",
+ "questions": [
+  {
+   "file": "3-csr-trap/src/main/scala/mycpu/csrtrap/CsrFile.scala",
+   "line": 348,
+   "exercise": "3.5",
+   "quote": "    }.elsewhen(writeHi) {",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "This branch decides whether a committing CSR write targets the upper 32 bits of a 64-bit counter (such as mcycleh, minstreth, or mhpmcounter3h..10h), replacing reg(63, 32) with wdata and suppressing that cycle's increment. It matters combinationally in the commit cycle of the CSR instruction so the updated upper half is latched into reg at the clock edge and visible to the next instruction. The updated counter register (mcycle, minstret, or hpm_counters(i)) is then read by io.csr.rdata through the counter(n) / nonzero mux on subsequent CSR reads."
+  },
+  {
+   "file": "3-csr-trap/src/main/scala/mycpu/csrtrap/CPU.scala",
+   "line": 206,
+   "exercise": "3.10",
+   "quote": "    wfi_waiting := false.B",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "This line clears wfi_waiting back to false when a stalled WFI wakes up and completes. It takes effect at the rising clock edge of the WFI's retire cycle, so its cleared value matters starting in the next cycle (at pc + 4). It is read by take_interrupt (gated by !wfi_waiting, so the pending interrupt can now be taken on the next instruction with mepc = pc + 4) and by record.mip (which switches back from the saved wfi_mip to live csr.io.mip)."
+  }
+ ],
+ "answered_at": "2026-12-20T09:59:06+0800"
+}
